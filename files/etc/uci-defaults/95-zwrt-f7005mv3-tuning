@@ -36,4 +36,11 @@ if uci -q get firewall.@defaults[0] >/dev/null; then
 	uci commit firewall
 fi
 
+# 4. Keep vsftpd disabled by default on fresh flash (enable on demand in LuCI Services -> FTP)
+if uci -q get vsftpd.listen >/dev/null; then
+	uci set vsftpd.listen.enable4='0'
+	uci set vsftpd.listen.enable6='0'
+	uci commit vsftpd
+fi
+
 exit 0

@@ -170,31 +170,18 @@ jobs:
           EOF
 
           ./scripts/feeds update -a
-          ./scripts/feeds install -a
 
-          python3 - <<'PY'
-          from pathlib import Path
-          import shutil
-          app = Path("feeds/luci/applications/luci-app-openvpn-server/root")
-          cfg = app / "etc/config/openvpn"
-          default_cfg = app / "etc/openvpn/openvpn.config.default"
-          ucidef = app / "etc/uci-defaults/openvpn"
-          if cfg.is_file():
-              default_cfg.parent.mkdir(parents=True, exist_ok=True)
-              shutil.move(str(cfg), str(default_cfg))
-              try:
-                  cfg.parent.rmdir()
-              except OSError:
-                  pass
-          if ucidef.is_file():
-              s = ucidef.read_text()
-              seed = '[ -n "$(uci -q get openvpn.myvpn)" ] || [ ! -f /etc/openvpn/openvpn.config.default ] || cp -f /etc/openvpn/openvpn.config.default /etc/config/openvpn\n'
-              if "openvpn.config.default" not in s:
-                  s = s.replace("#!/bin/sh\n", "#!/bin/sh\n" + seed, 1)
-              if "network.vpn0.device=" not in s:
-                  s = s.replace("set network.vpn0.ifname='tun0'", "set network.vpn0.ifname='tun0'\n\tset network.vpn0.device='tun0'")
-              ucidef.write_text(s)
-          PY
+          ovpn_luci_cache="/tmp/lede_luci_ovpn"
+          rm -rf "$ovpn_luci_cache"
+          git clone --depth 1 --no-checkout --filter=blob:none --sparse -b openwrt-25.12 https://github.com/coolsnowwolf/luci.git "$ovpn_luci_cache"
+          git -C "$ovpn_luci_cache" sparse-checkout set applications/luci-app-openvpn-server
+          git -C "$ovpn_luci_cache" checkout -q
+          rm -rf feeds/luci/applications/luci-app-openvpn-server
+          cp -a "$ovpn_luci_cache/applications/luci-app-openvpn-server" feeds/luci/applications/luci-app-openvpn-server
+          rm -f bin/packages/*/luci/luci-app-openvpn-server*.apk bin/packages/*/luci/luci-i18n-openvpn-server*.apk
+
+          ./scripts/feeds update -i luci
+          ./scripts/feeds install -a
 
           cat > .config <<'EOF'
           CONFIG_TARGET_zte=y
@@ -257,6 +244,7 @@ jobs:
           CONFIG_PACKAGE_openvpn-openssl=y
           # CONFIG_OPENVPN_openssl_ENABLE_DCO is not set
           CONFIG_PACKAGE_openvpn-easy-rsa=y
+          CONFIG_PACKAGE_openssl-util=y
           CONFIG_PACKAGE_kmod-crypto-chacha20poly1305=y
 
           # Memory & diagnostics

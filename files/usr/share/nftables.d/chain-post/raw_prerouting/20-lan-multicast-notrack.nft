@@ -1,5 +1,6 @@
 # Bypass nf_conntrack & ZWRT fnoffload ZCAM for high-frequency LAN multicast discovery floods
-# (Scoped strictly to br-lan so WAN/PON IPTV multicast is never affected)
+# (Scoped strictly to br-lan so WAN/PON IPTV multicast is never affected.
+#  Placed in chain-post/raw_prerouting because fw4 ruleset.uc only renders chain-append in raw_prerouting.)
 iifname "br-lan" ip daddr 239.255.255.250 udp dport { 1900, 3702 } counter notrack comment "!fw4: LAN SSDP/WSDv4 multicast notrack"
 iifname "br-lan" ip6 daddr ff02::c udp dport 3702 counter notrack comment "!fw4: LAN WSDv6 multicast notrack"
 iifname "br-lan" ip daddr 224.0.0.251 udp dport 5353 counter notrack comment "!fw4: LAN mDNSv4 multicast notrack"
