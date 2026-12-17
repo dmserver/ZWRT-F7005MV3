@@ -304,8 +304,10 @@ def open_telnet_via_zteonu(
     m = re.search(r"temp user:\s*(\S+),\s*pass:\s*(\S+)", out)
     if m:
         user, pwd = m.group(1), m.group(2)
-        print(f"[+] Telnet opened: user={user}, pass={pwd}")
-        return user, pwd
+        if try_existing_telnet(ip, user, pwd):
+            print(f"[+] Telnet opened & verified: user={user}, pass={pwd}")
+            return user, pwd
+        print(f"[!] Temp credentials ({user}) could not log in; checking default root/Zte521...")
 
     print("[!] zteOnu did not return temp credentials; checking if Telnet (root/Zte521) is already open...")
     if try_existing_telnet(ip, "root", "Zte521"):
