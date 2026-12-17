@@ -28,7 +28,7 @@ p.write_text(s)
 PY
 
   echo "[*] Staging custom rootfs overlay (95-zwrt-f7005mv3-tuning & LAN br-lan multicast NOTRACK)"
-  rm -rf "$BUILD_DIR/files"
+  rm -rf "$BUILD_DIR/files" "$BUILD_DIR/package/luci-theme-winbox"
   if [ -d "$REPO_DIR/files" ]; then
     cp -a "$REPO_DIR/files" "$BUILD_DIR/files"
     find "$BUILD_DIR/files" -type f -exec sed -i 's/\r$//' {} +
@@ -170,6 +170,9 @@ EOF
 
   echo "[*] Downloading sources & building (-j$JOBS)"
   make download -j"$JOBS"
+  if compgen -G "staging_dir/toolchain-*/bin/*-gcc" >/dev/null; then
+    (set +o pipefail; yes "" | make target/linux/compile -j"$JOBS") || make target/linux/compile -j"$JOBS" < /dev/null
+  fi
   (set +o pipefail; yes "" | make -j"$JOBS") || make -j"$JOBS" < /dev/null
 }
 
