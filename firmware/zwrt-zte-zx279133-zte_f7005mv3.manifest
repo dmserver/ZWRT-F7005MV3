@@ -283,7 +283,7 @@ luci-app-firewall - 26.351.13863~58445ea
 luci-app-flowproxy - 2.0.0-r7
 luci-app-fwupdate - 26.348.15920~3f99e60
 luci-app-lumen - 1.2.1-r6
-luci-app-openvpn-server - 3.0-r0
+luci-app-openvpn-server - 3.0.1-r4
 luci-app-package-manager - 26.351.13863~58445ea
 luci-app-prism - 2.0.0-r17
 luci-app-ramfree - 26.351.13863~58445ea
