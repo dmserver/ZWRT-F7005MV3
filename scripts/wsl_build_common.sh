@@ -6,14 +6,14 @@
 # the same firmware as CI, straight from a fresh clone of this repo:
 #   1. installs the apt build dependencies (needs root or sudo; skipped once present)
 #   2. compiles as a NON-root user (OpenWrt refuses to build as root)
-#   3. clones / updates upstream fxfall/ZWRT@next in a Linux-filesystem build dir
+#   3. clones / updates vhu231/ZWRT-Mod@next in a Linux-filesystem build dir
 #   4. copies the images back into <this repo>/firmware/{lite,full}/ with the canonical
 #      names the flashing scripts expect, and regenerates sha256sums
 #
 # Optional environment overrides:
 #   ZWRT_SRC=/path    build from an existing local ZWRT tree (rsync'ed into BUILD_DIR)
 #                     instead of cloning upstream, e.g. ZWRT_SRC=/mnt/c/src/ZWRT
-#   ZWRT_REPO=url     upstream git URL     (default https://github.com/fxfall/ZWRT.git)
+#   ZWRT_REPO=url     source git URL       (default https://github.com/vhu231/ZWRT-Mod.git)
 #   ZWRT_BRANCH=name  upstream branch      (default next)
 #   BUILD_USER=name   non-root user to compile as when started as root (default: auto)
 #   BUILD_DIR=/path   build tree, must be on a Linux filesystem (default ~BUILD_USER/zwrt-build)
@@ -26,7 +26,7 @@
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ZWRT_REPO="${ZWRT_REPO:-https://github.com/fxfall/ZWRT.git}"
+ZWRT_REPO="${ZWRT_REPO:-https://github.com/vhu231/ZWRT-Mod.git}"
 ZWRT_BRANCH="${ZWRT_BRANCH:-next}"
 ZWRT_SRC="${ZWRT_SRC:-}"
 JOBS="${JOBS:-$(nproc)}"

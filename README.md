@@ -2,6 +2,8 @@
 
 基于 [fxfall/ZWRT](https://github.com/fxfall/ZWRT)（ImmortalWrt `25.12-SNAPSHOT` + **Linux 7.3.9** + **ZFP V4.0 全栈硬件加速**），面向 **中国移动 ZTE ZXHN F7005MV3（HW V3.0，`vid=5`，ZX279133，256 MiB SPI-NAND，无 Wi-Fi 光猫）** 打造的**免拆机纯 Telnet 自动化全分区备份 + 两阶段安全刷机套件**，统一内置 **高大全版（不含 iStore）** 预编译固件与阶段 1 过渡 `initramfs.itb`。
 
+> 📦 **固件更新位置**：新固件在 **[ZWRT-Mod 的 Releases](https://github.com/vhu231/ZWRT-Mod/releases)** 发布（源码也在那里），并同步到本仓库的 [Releases](https://github.com/vhu231/ZWRT-F7005MV3/releases) 和 [`firmware/`](firmware) 目录。`v2026.12.18` 起的固件由 ZWRT-Mod 编译，比上游多了同一 PON 口下的 ONU 列表和从 OLT 自动校时。
+
 > ⚠️ **仅限中国移动 ZTE ZXHN F7005MV3（`vid=5`，原厂 `kernel1/2` 各 40 MiB，ZWRT `kernel @ 0x00700000` + `ubi @ 0x01700000`）使用！严禁跨机型（如 G7615AV5 / F7005TV3）刷写！**
 
 ---
@@ -130,6 +132,7 @@ netsh interface ip set address "以太网 2" static 192.168.1.100 255.255.255.0 
 
 ## 致谢与许可证
 
+- [vhu231/ZWRT-Mod](https://github.com/vhu231/ZWRT-Mod) — 本固件的源码（`fxfall/ZWRT` 的修改版）
 - [fxfall/ZWRT](https://github.com/fxfall/ZWRT) — ZX279133 / ZX279132 平台与 ZFP V4.0 硬件加速底座
 - [Septrum101/zteOnu](https://github.com/Septrum101/zteOnu) — 中兴光猫 `webFac` V3 开 Telnet 工具
 - [traceless/zte133-flash](https://github.com/traceless/zte133-flash) - ZTE ZXHN F7005MV3 — ImmortalWrt 免拆刷机

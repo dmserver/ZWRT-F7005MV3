@@ -13,9 +13,6 @@ on:
         required: false
         default: true
         type: boolean
-  schedule:
-    # Every Monday 03:30 CST (Sunday 19:30 UTC)
-    - cron: '30 19 * * 0'
 
 permissions:
   contents: write
@@ -65,15 +62,15 @@ jobs:
           done
           sudo apt-get install -y "${AVAIL[@]}"
 
-      - name: Clone upstream fxfall/ZWRT (next)
+      - name: Clone vhu231/ZWRT-Mod (next)
         run: |
-          git clone --depth 1 -b next https://github.com/fxfall/ZWRT.git zwrt
+          git clone --depth 1 -b next https://github.com/vhu231/ZWRT-Mod.git zwrt
           cd zwrt
           SHORT_SHA=$(git rev-parse --short=10 HEAD)
           COMMIT_MSG=$(git log -1 --pretty=%s)
           echo "UPSTREAM_SHA=${SHORT_SHA}" >> "$GITHUB_ENV"
           echo "UPSTREAM_MSG=${COMMIT_MSG}" >> "$GITHUB_ENV"
-          echo "Cloned fxfall/ZWRT@next (${SHORT_SHA}): ${COMMIT_MSG}"
+          echo "Cloned vhu231/ZWRT-Mod@next (${SHORT_SHA}): ${COMMIT_MSG}"
 
       - name: Restore dl/ source downloads
         id: cache-dl
@@ -340,7 +337,7 @@ jobs:
           NOTES=$(cat <<EOF
           ## ZWRT for ZTE ZXHN F7005MV3 (${TAG})
 
-          - **上游基线**：\`fxfall/ZWRT@next\` (\`${UPSTREAM_SHA}\`: ${UPSTREAM_MSG})
+          - **源码**：\`vhu231/ZWRT-Mod@next\` (\`${UPSTREAM_SHA}\`: ${UPSTREAM_MSG})
           - **构建模式**：高大全版（不含 iStore，启用 SquashFS 1M 块压缩 + 首启系统调优 + EasyMesh 有线主控）+ 阶段 1 过渡 \`initramfs.itb\`
 
           ### 资产清单
@@ -375,7 +372,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No firmware changes to commit."
           else
-            git commit -m "chore(firmware): auto-update Full from fxfall/ZWRT@${UPSTREAM_SHA} [skip ci]"
+            git commit -m "chore(firmware): auto-update Full from vhu231/ZWRT-Mod@${UPSTREAM_SHA} [skip ci]"
             git pull --rebase origin main
             git push origin HEAD:main
           fi
