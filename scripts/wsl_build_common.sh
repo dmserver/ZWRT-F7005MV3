@@ -17,6 +17,8 @@
 #   ZWRT_BRANCH=name  upstream branch      (default next)
 #   BUILD_USER=name   non-root user to compile as when started as root (default: auto)
 #   BUILD_DIR=/path   build tree, must be on a Linux filesystem (default ~BUILD_USER/zwrt-build)
+#   SHARED_DL_DIR=/p  shared OpenWrt dl/ cache across build dirs (auto-used if ~BUILD_USER/zwrt-shared-dl exists)
+#   SHARED_CCACHE_DIR shared OpenWrt .ccache/ dir across build dirs (auto-used if ~BUILD_USER/zwrt-shared-ccache exists)
 #   JOBS=N            parallel make jobs   (default: nproc)
 #   SKIP_DEPS=1       don't check / install apt build dependencies
 
@@ -135,6 +137,7 @@ zwrt_as_builder() {
     "REPO_DIR=$REPO_DIR" "BUILD_DIR=$BUILD_DIR" "JOBS=$JOBS" "ZWRT_SRC=$ZWRT_SRC" "ZWRT_REPO=$ZWRT_REPO"
     "ZWRT_BRANCH=$ZWRT_BRANCH" "ZWRT_MARKER=$ZWRT_MARKER" "ZWRT_OUT_SUBDIR=$ZWRT_OUT_SUBDIR"
     "LEDE_CACHE=${LEDE_CACHE:-}"
+    "SHARED_DL_DIR=${SHARED_DL_DIR:-}" "SHARED_CCACHE_DIR=${SHARED_CCACHE_DIR:-}"
   )
   if command -v runuser >/dev/null 2>&1; then
     (cd / && runuser -u "$BUILD_USER" -- env -i "${envs[@]}" bash -c "$script")
@@ -207,6 +210,30 @@ EOF
   fi
   if git -C "$BUILD_DIR" rev-parse --git-dir >/dev/null 2>&1; then
     echo "[+] ZWRT source: $(git -C "$BUILD_DIR" log -1 --format='%h %s (%cd)' --date=short)"
+  fi
+
+  # Link shared dl/ and .ccache/ across multi-board build directories when configured or present
+  local sdl="${SHARED_DL_DIR:-}" scc="${SHARED_CCACHE_DIR:-}"
+  if [ -z "$sdl" ] && [ -d "$HOME/zwrt-shared-dl" ]; then sdl="$HOME/zwrt-shared-dl"; fi
+  if [ -z "$scc" ] && [ -d "$HOME/zwrt-shared-ccache" ]; then scc="$HOME/zwrt-shared-ccache"; fi
+  if [ -n "$sdl" ]; then
+    mkdir -p "$sdl"
+    if [ -d "$BUILD_DIR/dl" ] && [ ! -L "$BUILD_DIR/dl" ]; then
+      cp -rn "$BUILD_DIR/dl/." "$sdl/" 2>/dev/null || true
+      rm -rf "$BUILD_DIR/dl"
+    fi
+    ln -snf "$sdl" "$BUILD_DIR/dl"
+    echo "[+] Shared dl/ cache    : $BUILD_DIR/dl -> $sdl"
+  fi
+  if [ -n "$scc" ]; then
+    mkdir -p "$scc"
+    if [ -d "$BUILD_DIR/.ccache" ] && [ ! -L "$BUILD_DIR/.ccache" ]; then
+      cp -rn "$BUILD_DIR/.ccache/." "$scc/" 2>/dev/null || true
+      rm -rf "$BUILD_DIR/.ccache"
+    fi
+    ln -snf "$scc" "$BUILD_DIR/.ccache"
+    CCACHE_DIR="$scc" ccache -M 10G >/dev/null 2>&1 || true
+    echo "[+] Shared .ccache/ dir : $BUILD_DIR/.ccache -> $scc"
   fi
 }
 
