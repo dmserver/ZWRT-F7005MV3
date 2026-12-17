@@ -20,7 +20,7 @@ F7005MV3 仅保留开头 7 MiB 原厂只读区（`u-boot` 3M / `others` 2M / `pa
 | `mtd3` | `kernel` | `0x00700000` | `16 MiB` | 读写 | ZWRT FIT 内核（含内置 DTB） |
 | `mtd4` | `ubi` | `0x01700000` | `233 MiB` | 读写 (UBI) | `ubi0:rootfs` + `ubi0:rootfs_data`（`/overlay` 剩余 **170~190 MiB**） |
 
-### 2. 高大全固件内置特性与深度调优（已移除 iStore）
+### 2. 固件内置特性与深度调优
 
 - **底层与光口**：NPU ZFP V4.0 线速硬件转发、原生 10G XG-PON / GPON / 10G-EPON（`GN28L96`/`GN28L97` 校准）、1× 2.5G (`RTL8221B`) + 3× 1G、NPU Smart SQM v5、BTTL SEC 硬件加密、**SquashFS 1 MiB XZ 大块字典压缩**（节省约 8%~12% 闪存占用）、ZRAM 内存压缩、TCP BBR
 - **主题与界面**：`luci-theme-argon` + `luci-i18n-argon-config-zh-cn` + `luci-theme-design`（含内置明暗模式配置）
@@ -132,5 +132,6 @@ netsh interface ip set address "以太网 2" static 192.168.1.100 255.255.255.0 
 
 - [fxfall/ZWRT](https://github.com/fxfall/ZWRT) — ZX279133 / ZX279132 平台与 ZFP V4.0 硬件加速底座
 - [Septrum101/zteOnu](https://github.com/Septrum101/zteOnu) — 中兴光猫 `webFac` V3 开 Telnet 工具
+- [traceless/zte133-flash](https://github.com/traceless/zte133-flash) - ZTE ZXHN F7005MV3 — ImmortalWrt 免拆刷机
 
 本项目原创脚本与文档采用 [MIT License](LICENSE) 开源；预编译固件及第三方组件遵循各自上游开源许可证。
