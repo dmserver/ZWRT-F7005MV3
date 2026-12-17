@@ -134,6 +134,7 @@ zwrt_as_builder() {
     "HOME=$BUILD_HOME" "USER=$BUILD_USER" "LOGNAME=$BUILD_USER" "PATH=$PATH"
     "REPO_DIR=$REPO_DIR" "BUILD_DIR=$BUILD_DIR" "JOBS=$JOBS" "ZWRT_SRC=$ZWRT_SRC" "ZWRT_REPO=$ZWRT_REPO"
     "ZWRT_BRANCH=$ZWRT_BRANCH" "ZWRT_MARKER=$ZWRT_MARKER" "ZWRT_OUT_SUBDIR=$ZWRT_OUT_SUBDIR"
+    "LEDE_CACHE=${LEDE_CACHE:-}"
   )
   if command -v runuser >/dev/null 2>&1; then
     (cd / && runuser -u "$BUILD_USER" -- env -i "${envs[@]}" bash -c "$script")
