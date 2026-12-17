@@ -1,0 +1,39 @@
+#!/bin/sh
+# First-boot system & firewall tuning for ZTE ZXHN F7005MV3 (ZX279133 dual-core A53, Linux 7.3.x)
+
+# 1. ZRAM algorithm fix:
+#    OpenWrt /etc/init.d/zram defaults to legacy "lzo" when zram_comp_algo is unset, overriding
+#    the kernel's faster "lzo-rle" default. Explicitly pin lzo-rle.
+#    (Note: Linux 7.3 manages per-CPU compression streams automatically in kernel; ZX279133 is
+#    dual-core CPU0/CPU1, so no manual zram_comp_streams=4 or iperf3 -A 3 affinity is set.)
+if uci -q get system.@system[0] >/dev/null; then
+	uci set system.@system[0].zram_comp_algo='lzo-rle'
+fi
+
+# 2. High-availability domestic NTP servers & local LAN NTP server
+if uci -q get system.ntp >/dev/null; then
+	uci set system.ntp.enabled='1'
+	uci set system.ntp.enable_server='1'
+	uci -q delete system.ntp.server
+	uci add_list system.ntp.server='ntp.aliyun.com'
+	uci add_list system.ntp.server='ntp.tencent.com'
+	uci add_list system.ntp.server='ntp.ntsc.ac.cn'
+	uci add_list system.ntp.server='cn.ntp.org.cn'
+fi
+uci commit system
+
+# 3. Transparent LAN UDP/123 NTP calibration redirect to local ntpd
+if uci -q get firewall.@defaults[0] >/dev/null; then
+	uci -q delete firewall.zwrt_ntp_hijack
+	uci set firewall.zwrt_ntp_hijack='redirect'
+	uci set firewall.zwrt_ntp_hijack.name='ZWRT-LAN-NTP-Redirect'
+	uci set firewall.zwrt_ntp_hijack.src='lan'
+	uci set firewall.zwrt_ntp_hijack.proto='udp'
+	uci set firewall.zwrt_ntp_hijack.src_dport='123'
+	uci set firewall.zwrt_ntp_hijack.dest_port='123'
+	uci set firewall.zwrt_ntp_hijack.target='DNAT'
+	uci set firewall.zwrt_ntp_hijack.family='any'
+	uci commit firewall
+fi
+
+exit 0

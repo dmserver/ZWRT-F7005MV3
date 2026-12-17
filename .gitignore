@@ -1,0 +1,14 @@
+# NEVER commit personal device backups (contains SN/MAC/caldata/flash dumps)!
+backups/
+
+# Build logs & temporary staging
+*.log
+*.tmp
+flash_staging/
+
+# Upstream zteOnu source clone (only keep compiled tools/zteOnu.exe)
+tools/zteOnu-src/
+
+# Python cache
+__pycache__/
+*.pyc

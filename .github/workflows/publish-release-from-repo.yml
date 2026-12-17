@@ -1,0 +1,45 @@
+name: Publish Release from repo firmware/ (no rebuild)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, e.g. v2026.12.17 (notes read from .github/release-notes/<tag>.md)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble release assets from firmware/ and tools/
+        run: |
+          mkdir -p release_assets
+          cp -v firmware/zwrt-zte-zx279133-zte_f7005mv3-initramfs.itb release_assets/zwrt-f7005mv3-transit-initramfs.itb
+          cp -v firmware/zwrt-zte-zx279133-zte_f7005mv3-squashfs-sysupgrade.bin release_assets/zwrt-f7005mv3-full-squashfs-sysupgrade.bin
+          cp -v firmware/zwrt-zte-zx279133-zte_f7005mv3.manifest release_assets/zwrt-f7005mv3-full.manifest
+          cp -v tools/zteOnu.exe release_assets/zteOnu-v3-windows-amd64.exe
+          cp -v tools/mtd_flash_aarch64 release_assets/mtd_flash_aarch64
+          cp -v tools/bootweb-f7005.img release_assets/bootweb-f7005.img
+          cd release_assets && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          NOTES=".github/release-notes/${TAG}.md"
+          test -f "$NOTES"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release_assets/* --clobber
+          else
+            gh release create "$TAG" release_assets/* --target "$GITHUB_SHA" \
+              --title "ZWRT F7005MV3 ${TAG} (Full + 免拆工具)" \
+              --notes-file "$NOTES"
+          fi
+          gh release view "$TAG" --json url --jq .url
