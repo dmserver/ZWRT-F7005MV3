@@ -85,6 +85,7 @@ CONFIG_TARGET_zte_zx279133_DEVICE_zte_f7005mv3=y
 # CONFIG_TARGET_ROOTFS_INITRAMFS is not set
 # 1 MiB SquashFS XZ block size (~8%-12% smaller rootfs, more free /overlay space)
 CONFIG_TARGET_SQUASHFS_BLOCK_SIZE=1024
+CONFIG_DEVEL=y
 CONFIG_CCACHE=y
 
 # Theme & storage/NAS LuCI apps (no iStore)

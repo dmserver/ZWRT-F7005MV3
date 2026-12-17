@@ -121,35 +121,12 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-          python3 - <<'PY'
-          from pathlib import Path
-          import shutil
-          app = Path("feeds/luci/applications/luci-app-openvpn-server/root")
-          cfg = app / "etc/config/openvpn"
-          default_cfg = app / "etc/openvpn/openvpn.config.default"
-          ucidef = app / "etc/uci-defaults/openvpn"
-          if cfg.is_file():
-              default_cfg.parent.mkdir(parents=True, exist_ok=True)
-              shutil.move(str(cfg), str(default_cfg))
-              try:
-                  cfg.parent.rmdir()
-              except OSError:
-                  pass
-          if ucidef.is_file():
-              s = ucidef.read_text()
-              seed = '[ -n "$(uci -q get openvpn.myvpn)" ] || [ ! -f /etc/openvpn/openvpn.config.default ] || cp -f /etc/openvpn/openvpn.config.default /etc/config/openvpn\n'
-              if "openvpn.config.default" not in s:
-                  s = s.replace("#!/bin/sh\n", "#!/bin/sh\n" + seed, 1)
-              if "network.vpn0.device=" not in s:
-                  s = s.replace("set network.vpn0.ifname='tun0'", "set network.vpn0.ifname='tun0'\n\tset network.vpn0.device='tun0'")
-              ucidef.write_text(s)
-          PY
-
           cat > .config <<'EOF'
           CONFIG_TARGET_zte=y
           CONFIG_TARGET_zte_zx279133=y
           CONFIG_TARGET_zte_zx279133_DEVICE_zte_f7005mv3=y
           CONFIG_TARGET_ROOTFS_INITRAMFS=y
+          CONFIG_DEVEL=y
           CONFIG_CCACHE=y
           EOF
           make defconfig
@@ -225,6 +202,7 @@ jobs:
           CONFIG_TARGET_zte_zx279133_DEVICE_zte_f7005mv3=y
           # CONFIG_TARGET_ROOTFS_INITRAMFS is not set
           CONFIG_TARGET_SQUASHFS_BLOCK_SIZE=1024
+          CONFIG_DEVEL=y
           CONFIG_CCACHE=y
 
           # Theme & storage/NAS LuCI apps (no iStore)
