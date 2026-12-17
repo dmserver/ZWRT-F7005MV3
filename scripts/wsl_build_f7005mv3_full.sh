@@ -49,6 +49,33 @@ EOF
   ./scripts/feeds update -a
   ./scripts/feeds install -a
 
+  echo "[*] Fixing luci-app-openvpn-server /etc/config/openvpn apk conflict & fw4 device binding"
+  python3 - <<'PY'
+from pathlib import Path
+import shutil
+
+app = Path("feeds/luci/applications/luci-app-openvpn-server/root")
+cfg = app / "etc/config/openvpn"
+default_cfg = app / "etc/openvpn/openvpn.config.default"
+ucidef = app / "etc/uci-defaults/openvpn"
+if cfg.is_file():
+    default_cfg.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(cfg), str(default_cfg))
+    try:
+        cfg.parent.rmdir()
+    except OSError:
+        pass
+if ucidef.is_file():
+    s = ucidef.read_text()
+    seed = '[ -n "$(uci -q get openvpn.myvpn)" ] || [ ! -f /etc/openvpn/openvpn.config.default ] || cp -f /etc/openvpn/openvpn.config.default /etc/config/openvpn\n'
+    if "openvpn.config.default" not in s:
+        s = s.replace("#!/bin/sh\n", "#!/bin/sh\n" + seed, 1)
+    if "network.vpn0.device=" not in s:
+        s = s.replace("set network.vpn0.ifname='tun0'", "set network.vpn0.ifname='tun0'\n\tset network.vpn0.device='tun0'")
+    ucidef.write_text(s)
+PY
+  make package/luci-app-openvpn-server/clean >/dev/null 2>&1 || true
+
   echo "[*] Configuring zte_f7005mv3 Full (no iStore, SquashFS 1024K, EasyMesh controller + extra apps)"
   cat > .config <<'EOF'
 CONFIG_TARGET_zte=y
