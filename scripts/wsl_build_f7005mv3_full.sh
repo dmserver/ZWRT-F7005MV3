@@ -151,8 +151,7 @@ EOF
 
   echo "[*] Downloading sources & building (-j$JOBS)"
   make download -j"$JOBS"
-  (set +o pipefail; yes "" | make target/linux/compile -j"$JOBS") || make target/linux/compile -j"$JOBS" < /dev/null
-  make -j"$JOBS" < /dev/null
+  (set +o pipefail; yes "" | make -j"$JOBS") || make -j"$JOBS" < /dev/null
 }
 
 collect_full() {

@@ -130,8 +130,7 @@ jobs:
           EOF
           make defconfig
           make download -j"$(nproc)"
-          (set +o pipefail; yes "" | make target/linux/compile -j"$(nproc)") || make target/linux/compile -j"$(nproc)" < /dev/null
-          make -j"$(nproc)" < /dev/null
+          (set +o pipefail; yes "" | make -j"$(nproc)") || make -j"$(nproc)" < /dev/null
 
           mkdir -p ../release_assets
           cp -v bin/targets/zte/zx279133/*f7005mv3*initramfs*.itb ../release_assets/zwrt-f7005mv3-transit-initramfs.itb
@@ -269,8 +268,7 @@ jobs:
 
           make defconfig
           make download -j"$(nproc)"
-          (set +o pipefail; yes "" | make target/linux/compile -j"$(nproc)") || make target/linux/compile -j"$(nproc)" < /dev/null
-          make -j"$(nproc)" < /dev/null
+          (set +o pipefail; yes "" | make -j"$(nproc)") || make -j"$(nproc)" < /dev/null
 
           cp -v bin/targets/zte/zx279133/*f7005mv3*squashfs-sysupgrade.bin ../release_assets/zwrt-f7005mv3-full-squashfs-sysupgrade.bin
           cp -v bin/targets/zte/zx279133/*f7005mv3*.manifest ../release_assets/zwrt-f7005mv3-full.manifest
