@@ -106,10 +106,12 @@ CONFIG_PACKAGE_luci-app-vlmcsd=y
 CONFIG_PACKAGE_luci-i18n-vlmcsd-zh-cn=y
 CONFIG_PACKAGE_vlmcsd=y
 
-# OpenVPN Server (NOTE: do NOT select kmod-tun explicitly; ZWRT kmod-npu-tun PROVIDES kmod-tun with NPU XDP acceleration)
+# OpenVPN Server (NOTE: do NOT select kmod-tun explicitly; ZWRT kmod-npu-tun PROVIDES kmod-tun with NPU XDP acceleration.
+# Also disable out-of-tree ovpn-dco backport which fails against Linux 7.3.x and is superseded by kmod-npu-tun.)
 CONFIG_PACKAGE_luci-app-openvpn-server=y
 CONFIG_PACKAGE_luci-i18n-openvpn-server-zh-cn=y
 CONFIG_PACKAGE_openvpn-openssl=y
+# CONFIG_OPENVPN_openssl_ENABLE_DCO is not set
 CONFIG_PACKAGE_openvpn-easy-rsa=y
 CONFIG_PACKAGE_kmod-crypto-chacha20poly1305=y
 

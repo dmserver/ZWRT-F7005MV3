@@ -225,10 +225,11 @@ jobs:
           CONFIG_PACKAGE_luci-i18n-vlmcsd-zh-cn=y
           CONFIG_PACKAGE_vlmcsd=y
 
-          # OpenVPN Server (uses ZWRT kmod-npu-tun which PROVIDES kmod-tun with NPU XDP acceleration)
+          # OpenVPN Server (uses ZWRT kmod-npu-tun; disable out-of-tree ovpn-dco backport on Linux 7.3.x)
           CONFIG_PACKAGE_luci-app-openvpn-server=y
           CONFIG_PACKAGE_luci-i18n-openvpn-server-zh-cn=y
           CONFIG_PACKAGE_openvpn-openssl=y
+          # CONFIG_OPENVPN_openssl_ENABLE_DCO is not set
           CONFIG_PACKAGE_openvpn-easy-rsa=y
           CONFIG_PACKAGE_kmod-crypto-chacha20poly1305=y
 
