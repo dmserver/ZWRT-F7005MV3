@@ -166,8 +166,6 @@ CONFIG_PACKAGE_blkid=y
 #add app info
 CONFIG_PACKAGE_kmod-usb-net-rndis=y
 CONFIG_PACKAGE_luci-app-dufs=y
-CONFIG_PACKAGE_luci-app-smartdns=y
-CONFIG_PACKAGE_luci-app-adguardhome=y
 EOF
   make defconfig
   rm -f "$ZWRT_OUT_SUBDIR"/*f7005mv3*
