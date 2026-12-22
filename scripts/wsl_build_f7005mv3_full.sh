@@ -95,9 +95,7 @@ CONFIG_PACKAGE_luci-compat=y
 CONFIG_PACKAGE_luci-lib-ipkg=y
 CONFIG_PACKAGE_luci-ssl-openssl=y
 
-# ZWRT built-in & EasyMesh wired controller + router apps
-CONFIG_PACKAGE_zte-meshd=y
-CONFIG_PACKAGE_luci-app-zte-mesh=y
+# ZWRT built-in & router apps (no Mesh packages on F7005MV3)
 CONFIG_PACKAGE_luci-app-zte-iptv=y
 CONFIG_PACKAGE_luci-i18n-zte-iptv-zh-cn=y
 CONFIG_PACKAGE_luci-app-prism=y
