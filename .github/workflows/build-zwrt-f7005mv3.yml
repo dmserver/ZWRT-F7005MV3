@@ -280,6 +280,7 @@ jobs:
           #add app info
           CONFIG_PACKAGE_kmod-usb-net-rndis=y
           CONFIG_PACKAGE_luci-app-dufs=y
+          CONFIG_PACKAGE_luci-app-oaf=y
           EOF
 
           make defconfig
